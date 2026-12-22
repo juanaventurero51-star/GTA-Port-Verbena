@@ -3,98 +3,124 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>GTA: Port Verbena — Prototipo 0.1</title>
+<title>GTA: Port Verbena</title>
 <style>
-*{box-sizing:border-box}body{margin:0;overflow:hidden;background:#101820;font-family:Arial,sans-serif;color:#fff}
-#game{display:block;width:100vw;height:100vh}
-#hud{position:fixed;inset:0;pointer-events:none}
-.panel{background:rgba(8,15,22,.82);border:1px solid rgba(255,255,255,.2);border-radius:10px;padding:10px 13px;text-shadow:0 1px 2px #000}
-#brand{position:absolute;top:14px;left:14px;font-weight:800;letter-spacing:1px;font-size:18px}
-#stats{position:absolute;top:14px;right:14px;text-align:right;min-width:145px}
-#help{position:absolute;bottom:14px;left:14px;max-width:min(520px,calc(100vw - 28px));font-size:13px;line-height:1.55}
-#status{position:absolute;top:75px;left:50%;transform:translateX(-50%);font-weight:bold}
-#phone{display:none;position:absolute;right:22px;bottom:22px;width:210px;min-height:290px;background:#111923;border:5px solid #53616e;border-radius:25px;padding:18px 13px;pointer-events:auto;box-shadow:0 10px 35px #000}
-#phone h3{margin:5px 0 15px;text-align:center}#phone p{font-size:13px;line-height:1.5}
-#phone button{width:100%;padding:9px;margin-top:8px;border:0;border-radius:7px;background:#315b78;color:white;font-weight:bold}
-#crosshair{position:absolute;left:50%;top:50%;width:5px;height:5px;background:#fff;border-radius:50%;opacity:.6}
-@media(max-width:650px){#help{font-size:11px}#brand{font-size:14px}#stats{font-size:12px}}
+*{box-sizing:border-box}
+body{margin:0;overflow:hidden;background:#101820;color:#fff;font-family:Arial,sans-serif}
+canvas{display:block}
+#menu{position:fixed;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;text-align:center;background:linear-gradient(135deg,#101820ee,#172d35ee)}
+.panel{max-width:560px;padding:28px;background:#101820eF;border:1px solid #6c8790;border-radius:16px;box-shadow:0 12px 50px #0008}
+h1{margin:0 0 8px;font-size:clamp(32px,7vw,58px);color:#f2c14e}
+button{border:0;border-radius:9px;padding:13px 22px;background:#f2c14e;color:#17212b;font-weight:bold;font-size:17px;cursor:pointer}
+#hud{display:none;position:fixed;inset:0;pointer-events:none}
+#top{position:absolute;top:14px;left:14px;padding:12px 15px;border-radius:10px;background:#101820d9;line-height:1.6}
+#help{position:absolute;bottom:14px;left:14px;padding:10px 13px;border-radius:10px;background:#101820d9;font-size:13px;line-height:1.6}
+#status{position:absolute;top:18px;left:50%;transform:translateX(-50%);padding:10px 16px;background:#101820eF;border-radius:9px;display:none}
+#phone{display:none;position:absolute;right:18px;bottom:18px;width:220px;padding:16px;border:3px solid #b7c8ce;border-radius:22px;background:#182b35;line-height:1.5}
 </style>
 </head>
 <body>
-<canvas id="game"></canvas>
+<div id="menu"><div class="panel">
+<h1>GTA: PORT VERBENA</h1>
+<p>Bienvenido a Port Verbena</p>
+<p>Explora la ciudad, camina, conduce y descubre sus calles.</p>
+<p><b>Controles</b><br>WASD: moverse · SHIFT: correr · E: entrar/salir del coche · F: móvil</p>
+<button id="start">ENTRAR EN LA CIUDAD</button>
+</div></div>
 <div id="hud">
- <div id="brand" class="panel">GTA: PORT VERBENA <small style="display:block;font-size:10px;color:#a9c5d8">PROTOTIPO 0.1 · CIUDAD ABIERTA</small></div>
- <div id="stats" class="panel">DINERO: <b id="money">$500</b><br>ESTADO: <b id="mode">A PIE</b><br>HORA: <b id="clock">08:00</b></div>
- <div id="status" class="panel">Bienvenido a Port Verbena</div>
- <div id="help" class="panel"><b>CONTROLES</b><br>WASD: moverse · SHIFT: correr · ESPACIO: saltar<br>E: entrar/salir del coche · F: móvil · J: acción de prueba<br>Conduce con WASD. Pulsa F para cerrar el móvil.</div>
- <div id="crosshair"></div>
- <div id="phone"><h3>📱 PORT PHONE</h3><p><b>Port Verbena</b><br>Contacto: Central<br>Dinero: <span id="phoneMoney">$500</span></p><button onclick="showMessage('No tienes mensajes nuevos.')">Mensajes</button><button onclick="showMessage('Mapa: estás en el centro de Port Verbena.')">Mapa</button><button onclick="showMessage('No hay misiones disponibles todavía.')">Misiones</button><button onclick="togglePhone()">Cerrar móvil</button></div>
+ <div id="top">GTA: PORT VERBENA<br>Dinero: <span id="money">$500</span><br>Hora: <span id="clock">08:00</span><br>Modo: <span id="mode">A PIE</span></div>
+ <div id="help">WASD mover · SHIFT correr · E coche · F móvil</div>
+ <div id="status"></div>
+ <div id="phone">📱 <b>MÓVIL</b><hr>Port Verbena<br>Mapa: disponible próximamente<br>Mensajes: 0 nuevos<br>Dinero: <span id="phoneMoney">$500</span><br><small>Pulsa F para cerrar</small></div>
 </div>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
 <script>
-(() => {
-const canvas=document.getElementById('game');
-if(!window.THREE){document.getElementById('status').textContent='No se pudo cargar Three.js. Comprueba tu conexión a Internet.';return;}
-const scene=new THREE.Scene();scene.background=new THREE.Color(0x9fc3d6);scene.fog=new THREE.Fog(0x9fc3d6,65,190);
+(()=>{
+'use strict';
+const menu=document.getElementById('menu'),hud=document.getElementById('hud');
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x87b8d0);scene.fog=new THREE.Fog(0x87b8d0,90,230);
 const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,500);
-const renderer=new THREE.WebGLRenderer({canvas,antialias:true});renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=true;
-scene.add(new THREE.HemisphereLight(0xddeeff,0x59604d,2));
-const sun=new THREE.DirectionalLight(0xfff0d2,2.1);sun.position.set(-35,60,25);sun.castShadow=true;scene.add(sun);
-const mat=(color,roughness=.85)=>new THREE.MeshStandardMaterial({color,roughness});
-const ground=new THREE.Mesh(new THREE.PlaneGeometry(220,220),mat(0x65745d));ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
-const roadMat=mat(0x30363c),sideMat=mat(0xb5b3aa),lineMat=mat(0xe5d89a);
-function box(w,h,d,m,x,y,z){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;scene.add(o);return o;}
-for(let i=-4;i<=4;i++){
- let x=i*22;box(9,.08,220,roadMat,x,.04,0);box(2,.13,220,sideMat,x+5.5,.07,0);box(2,.13,220,sideMat,x-5.5,.07,0);
- for(let z=-100;z<110;z+=10)box(.13,.02,3,lineMat,x,.1,z);
- let z2=i*22;box(220,.08,9,roadMat,0,.05,z2);box(220,.13,2,sideMat,0,.08,z2+5.5);box(220,.13,2,sideMat,0,.08,z2-5.5);
- for(let x2=-100;x2<110;x2+=10)box(3,.02,.13,lineMat,x2,.11,z2);
+const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=true;document.body.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xffffff,0x59636b,2));
+const sun=new THREE.DirectionalLight(0xffffff,2);sun.position.set(45,80,30);sun.castShadow=true;scene.add(sun);
+const mat=(color,roughness=1)=>new THREE.MeshStandardMaterial({color,roughness});
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(240,240),mat(0x547b4b));ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
+function box(w,h,d,color,x,y,z){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(color));m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;scene.add(m);return m;}
+// Calles en cuadrícula
+for(let i=-5;i<=5;i++){
+ box(240,.04,9,0x343a40,0,.03,i*22);
+ box(9,.04,240,0x343a40,i*22,.035,0);
 }
-// Buildings on city blocks
-const buildingColors=[0x9b8776,0x778b9a,0xb5a18a,0x777b83,0x9c9b8b,0x8c7778];
-for(let x=-88;x<=88;x+=22)for(let z=-88;z<=88;z+=22){
- if(Math.abs(x%44)<1&&Math.abs(z%44)<1)continue;
- const w=8+Math.random()*5,d=8+Math.random()*5,h=9+Math.random()*24;
- const b=box(w,h,d,mat(buildingColors[Math.floor(Math.random()*buildingColors.length)]),x+(Math.random()-.5)*3,h/2,z+(Math.random()-.5)*3);
- // windows on front face
- const win=mat(0x8fc0d1,.35);
- for(let yy=2;yy<h-1;yy+=3)for(let xx=-w/2+1;xx<w/2-1;xx+=2.5)box(.9,1.25,.08,win,b.position.x+xx,yy,b.position.z+d/2+.05);
+for(let x=-4;x<=4;x++)for(let z=-4;z<=4;z++){
+ if(Math.abs(x)%2===0&&Math.abs(z)%2===0)continue;
+ const px=x*22+(Math.random()-.5)*3,pz=z*22+(Math.random()-.5)*3;
+ const h=8+Math.random()*22,w=8+Math.random()*5,d=8+Math.random()*5;
+ const building=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat([0x9b9b91,0xb5a58e,0x7d8990,0xc0b8a5][Math.floor(Math.random()*4)]));
+ building.position.set(px,h/2,pz);building.castShadow=true;building.receiveShadow=true;scene.add(building);
+ for(let yy=2;yy<h-1;yy+=3)for(let xx=-w/2+1;xx<w/2-0.5;xx+=2.5){
+ const win=new THREE.Mesh(new THREE.BoxGeometry(.9,1.1,.08),mat(0x6da4b5));win.position.set(px+xx,yy,pz+d/2+.05);scene.add(win);
+ }
 }
-// Trees
-for(let i=0;i<38;i++){const x=(Math.random()-.5)*190,z=(Math.random()-.5)*190;if(Math.abs(x%22)<7||Math.abs(z%22)<7)continue;const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.25,.35,2.2,7),mat(0x65452e));trunk.position.set(x,1.1,z);scene.add(trunk);const crown=new THREE.Mesh(new THREE.SphereGeometry(1.5,8,7),mat(0x3e754b));crown.position.set(x,3,z);crown.castShadow=true;scene.add(crown);}
-// Player
+// Árboles
+for(let i=0;i<65;i++){
+ const x=(Math.random()-.5)*190,z=(Math.random()-.5)*190;
+ if(Math.abs(x%22)<7||Math.abs(z%22)<7)continue;
+ const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.25,.35,2.2,7),mat(0x65452e));trunk.position.set(x,1.1,z);scene.add(trunk);
+ const crown=new THREE.Mesh(new THREE.SphereGeometry(1.5,8,7),mat(0x3e754b));crown.position.set(x,3,z);crown.castShadow=true;scene.add(crown);
+}
+// Personaje construido con cilindros y esferas (sin CapsuleGeometry)
 const player=new THREE.Group();scene.add(player);
-const body=new THREE.Mesh(new THREE.CapsuleGeometry(.48,.95,4,8),mat(0x244d75));body.position.y=1.2;body.castShadow=true;player.add(body);
+const body=new THREE.Mesh(new THREE.CylinderGeometry(.48,.48,1.25,12),mat(0x244d75));body.position.y=1.25;body.castShadow=true;player.add(body);
 const head=new THREE.Mesh(new THREE.SphereGeometry(.34,12,10),mat(0xc9916d));head.position.y=2.15;player.add(head);
 const legs=new THREE.Group();player.add(legs);
-for(let s of [-1,1]){const leg=new THREE.Mesh(new THREE.BoxGeometry(.28,.75,.32),mat(0x242a34));leg.position.set(s*.2,.42,0);legs.add(leg);}
+for(const s of [-1,1]){const leg=new THREE.Mesh(new THREE.BoxGeometry(.28,.75,.32),mat(0x242a34));leg.position.set(s*.2,.42,0);legs.add(leg);}
 player.position.set(0,0,0);
-// Car
+// Coche
 const car=new THREE.Group();scene.add(car);car.position.set(5,0,3);
 const carBody=new THREE.Mesh(new THREE.BoxGeometry(2.2,.7,4),mat(0xb83c36));carBody.position.y=.75;carBody.castShadow=true;car.add(carBody);
-const cabin=new THREE.Mesh(new THREE.BoxGeometry(1.65,.8,1.9),mat(0x9bc3cf,.3));cabin.position.set(0,1.45,-.25);car.add(cabin);
+const cabin=new THREE.Mesh(new THREE.BoxGeometry(1.65,.8,1.9),mat(0x9bc3cf));cabin.position.set(0,1.45,-.25);car.add(cabin);
 for(const x of [-1,1])for(const z of [-1.35,1.35]){const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.38,.38,.22,12),mat(0x17191b));wheel.rotation.z=Math.PI/2;wheel.position.set(x,.4,z);car.add(wheel);}
-let inCar=false,phoneOpen=false,money=500,carSpeed=0;
-const keys={};addEventListener('keydown',e=>{keys[e.code]=true;if(['Space','ArrowUp','ArrowDown'].includes(e.code))e.preventDefault();if(e.code==='KeyE')enterCar();if(e.code==='KeyF')togglePhone();if(e.code==='KeyJ')showMessage('Acción de prueba: las interacciones se añadirán en próximas versiones.');});
+let inCar=false,phoneOpen=false,money=500,carSpeed=0,started=false;
+const keys={};
+addEventListener('keydown',e=>{keys[e.code]=true;if(['Space','ArrowUp','ArrowDown'].includes(e.code))e.preventDefault();if(!started)return;if(e.code==='KeyE')enterCar();if(e.code==='KeyF')togglePhone();});
 addEventListener('keyup',e=>keys[e.code]=false);
-function enterCar(){if(inCar){inCar=false;player.visible=true;player.position.copy(car.position).add(new THREE.Vector3(2,0,0));carSpeed=0;notify('Has salido del coche.');return;}if(player.position.distanceTo(car.position)<4){inCar=true;player.visible=false;notify('Has entrado en el coche.');}else notify('Acércate al coche para entrar.');}
-function togglePhone(){phoneOpen=!phoneOpen;document.getElementById('phone').style.display=phoneOpen?'block':'none';}
-window.togglePhone=togglePhone;window.showMessage=(m)=>notify(m);
-let noticeTimer;function notify(m){const el=document.getElementById('status');el.textContent=m;el.style.display='block';clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>el.style.display='none',2600);}
-const npcs=[];
-for(let i=0;i<18;i++){const g=new THREE.Group();const shirt=mat([0x8d4e43,0x436d84,0x7d8151,0x765d8a][i%4]);const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.32,.65,3,7),shirt);torso.position.y=1;g.add(torso);const h=new THREE.Mesh(new THREE.SphereGeometry(.24,8,7),mat(0xc9916d));h.position.y=1.72;g.add(h);g.position.set((Math.random()-.5)*150,0,(Math.random()-.5)*150);scene.add(g);npcs.push({g,angle:Math.random()*6.28,turn:Math.random()*2+1});}
-let last=performance.now(),elapsed=0;
-function animate(now){requestAnimationFrame(animate);const dt=Math.min((now-last)/1000,.04);last=now;elapsed+=dt;
-if(!phoneOpen){
- if(inCar){const forward=(keys.KeyW?1:0)-(keys.KeyS?1:0);carSpeed+=forward*13*dt;carSpeed*=Math.pow(.985,dt*60);carSpeed=Math.max(-7,Math.min(18,carSpeed));const turn=(keys.KeyA?1:0)-(keys.KeyD?1:0);car.rotation.y+=turn*dt*(.8+Math.abs(carSpeed)*.06);car.translateZ(-carSpeed*dt);}
- else {let dx=(keys.KeyD?1:0)-(keys.KeyA?1:0),dz=(keys.KeyS?1:0)-(keys.KeyW?1:0);const len=Math.hypot(dx,dz)||1;dx/=len;dz/=len;const speed=keys.ShiftLeft||keys.ShiftRight?9:5.2;player.position.x+=dx*speed*dt;player.position.z+=dz*speed*dt;if(dx||dz){player.rotation.y=Math.atan2(-dx,-dz);legs.rotation.x=Math.sin(now*.012)*(speed>6?0.65:0.35);}}
+function notify(message){const el=document.getElementById('status');el.textContent=message;el.style.display='block';clearTimeout(notify.timer);notify.timer=setTimeout(()=>el.style.display='none',2300);}
+function enterCar(){
+ if(inCar){inCar=false;player.visible=true;player.position.copy(car.position).add(new THREE.Vector3(2,0,0));carSpeed=0;notify('Has salido del coche.');return;}
+ if(player.position.distanceTo(car.position)<4){inCar=true;player.visible=false;notify('Has entrado en el coche.');}else notify('Acércate al coche para entrar.');
 }
-player.position.x=Math.max(-105,Math.min(105,player.position.x));player.position.z=Math.max(-105,Math.min(105,player.position.z));
-for(const n of npcs){n.g.position.x+=Math.sin(n.angle)*dt*1.1;n.g.position.z+=Math.cos(n.angle)*dt*1.1;n.turn-=dt;if(n.turn<=0){n.angle+=(Math.random()-.5)*2;n.turn=1+Math.random()*3;}if(n.g.position.length()>105)n.angle+=Math.PI;}
-const target=inCar?car:player;const desired=new THREE.Vector3(target.position.x, target.position.y+7, target.position.z+11).applyAxisAngle(new THREE.Vector3(0,1,0),target.rotation.y);
-camera.position.lerp(desired,.09);camera.lookAt(target.position.x,target.position.y+1.1,target.position.z);
-const hour=(8+Math.floor(elapsed/35))%24;document.getElementById('clock').textContent=String(hour).padStart(2,'0')+':00';document.getElementById('money').textContent='$'+money;document.getElementById('phoneMoney').textContent='$'+money;document.getElementById('mode').textContent=inCar?'CONDUCIENDO':'A PIE';
-renderer.render(scene,camera);
+function togglePhone(){phoneOpen=!phoneOpen;document.getElementById('phone').style.display=phoneOpen?'block':'none';}
+document.getElementById('start').addEventListener('click',()=>{started=true;menu.style.display='none';hud.style.display='block';notify('Bienvenido a Port Verbena.');});
+const npcs=[];
+for(let i=0;i<18;i++){
+ const g=new THREE.Group();
+ const torso=new THREE.Mesh(new THREE.CylinderGeometry(.32,.32,1.05,10),mat([0x8d4e43,0x436d84,0x7d8151,0x765d8a][i%4]));torso.position.y=1;g.add(torso);
+ const h=new THREE.Mesh(new THREE.SphereGeometry(.24,8,7),mat(0xc9916d));h.position.y=1.72;g.add(h);
+ g.position.set((Math.random()-.5)*150,0,(Math.random()-.5)*150);scene.add(g);npcs.push({g,angle:Math.random()*6.28,turn:Math.random()*2+1});
+}
+let last=performance.now(),elapsed=0;
+function animate(now){
+ requestAnimationFrame(animate);const dt=Math.min((now-last)/1000,.04);last=now;
+ if(started){
+ elapsed+=dt;
+ if(!phoneOpen){
+  if(inCar){
+   const forward=(keys.KeyW?1:0)-(keys.KeyS?1:0);carSpeed+=forward*13*dt;carSpeed*=Math.pow(.985,dt*60);carSpeed=Math.max(-7,Math.min(18,carSpeed));
+   const turn=(keys.KeyA?1:0)-(keys.KeyD?1:0);car.rotation.y+=turn*dt*(.8+Math.abs(carSpeed)*.06);car.translateZ(-carSpeed*dt);
+  }else{
+   let dx=(keys.KeyD?1:0)-(keys.KeyA?1:0),dz=(keys.KeyS?1:0)-(keys.KeyW?1:0);const len=Math.hypot(dx,dz)||1;dx/=len;dz/=len;
+   const speed=(keys.ShiftLeft||keys.ShiftRight)?9:5.2;player.position.x+=dx*speed*dt;player.position.z+=dz*speed*dt;
+   if(dx||dz){player.rotation.y=Math.atan2(-dx,-dz);legs.rotation.x=Math.sin(now*.012)*(speed>6?.65:.35);}
+  }
+ }
+ player.position.x=Math.max(-112,Math.min(112,player.position.x));player.position.z=Math.max(-112,Math.min(112,player.position.z));
+ for(const n of npcs){n.g.position.x+=Math.sin(n.angle)*dt*1.1;n.g.position.z+=Math.cos(n.angle)*dt*1.1;n.turn-=dt;if(n.turn<=0){n.angle+=(Math.random()-.5)*2;n.turn=1+Math.random()*3;}if(n.g.position.length()>105)n.angle+=Math.PI;}
+ const target=inCar?car:player;const desired=new THREE.Vector3(target.position.x,target.position.y+7,target.position.z+11).applyAxisAngle(new THREE.Vector3(0,1,0),target.rotation.y);
+ camera.position.lerp(desired,.09);camera.lookAt(target.position.x,target.position.y+1.1,target.position.z);
+ const hour=(8+Math.floor(elapsed/35))%24;document.getElementById('clock').textContent=String(hour).padStart(2,'0')+':00';
+ document.getElementById('money').textContent='$'+money;document.getElementById('phoneMoney').textContent='$'+money;document.getElementById('mode').textContent=inCar?'CONDUCIENDO':'A PIE';
+ }
+ renderer.render(scene,camera);
 }
 requestAnimationFrame(animate);
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
