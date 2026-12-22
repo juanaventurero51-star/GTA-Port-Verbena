@@ -2,129 +2,165 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>GTA: Port Verbena</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>GTA: Port Verbena 2.0</title>
 <style>
-*{box-sizing:border-box}
-body{margin:0;overflow:hidden;background:#101820;color:#fff;font-family:Arial,sans-serif}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101820;color:#fff;font-family:Arial,sans-serif}
 canvas{display:block}
-#menu{position:fixed;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;text-align:center;background:linear-gradient(135deg,#101820ee,#172d35ee)}
-.panel{max-width:560px;padding:28px;background:#101820eF;border:1px solid #6c8790;border-radius:16px;box-shadow:0 12px 50px #0008}
-h1{margin:0 0 8px;font-size:clamp(32px,7vw,58px);color:#f2c14e}
-button{border:0;border-radius:9px;padding:13px 22px;background:#f2c14e;color:#17212b;font-weight:bold;font-size:17px;cursor:pointer}
+#menu{position:fixed;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;text-align:center;background:linear-gradient(130deg,#101820ee,#1c3a40ee);padding:18px}
+.panel{max-width:650px;padding:30px;background:#101820ee;border:1px solid #718b91;border-radius:18px;box-shadow:0 18px 70px #000a}
+h1{font-size:clamp(34px,7vw,62px);color:#f2c14e;margin:0 0 8px;letter-spacing:1px}
+button{border:0;border-radius:9px;padding:12px 18px;background:#f2c14e;color:#17212b;font-weight:bold;font-size:15px;cursor:pointer;margin:4px}
 #hud{display:none;position:fixed;inset:0;pointer-events:none}
-#top{position:absolute;top:14px;left:14px;padding:12px 15px;border-radius:10px;background:#101820d9;line-height:1.6}
-#help{position:absolute;bottom:14px;left:14px;padding:10px 13px;border-radius:10px;background:#101820d9;font-size:13px;line-height:1.6}
-#status{position:absolute;top:18px;left:50%;transform:translateX(-50%);padding:10px 16px;background:#101820eF;border-radius:9px;display:none}
-#phone{display:none;position:absolute;right:18px;bottom:18px;width:220px;padding:16px;border:3px solid #b7c8ce;border-radius:22px;background:#182b35;line-height:1.5}
+#top,#help,#status{position:absolute;background:#101820dc;border:1px solid #ffffff25;border-radius:10px;padding:10px 13px;line-height:1.55;text-shadow:0 1px 3px #000}
+#top{top:12px;left:12px;font-size:14px;min-width:170px}
+#help{bottom:12px;left:12px;font-size:12px}
+#status{display:none;top:15px;left:50%;transform:translateX(-50%);white-space:nowrap}
+#phone{display:none;position:absolute;right:18px;bottom:18px;width:230px;padding:15px;border:3px solid #b7c8ce;border-radius:22px;background:#182b35;line-height:1.55;pointer-events:auto;box-shadow:0 8px 30px #0009}
+#phone button{width:100%;margin:4px 0}
+#shop{display:none;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(330px,90vw);padding:20px;background:#14252eee;border:2px solid #e6bd52;border-radius:15px;text-align:center;pointer-events:auto}
+#shop button{width:100%}
+#crosshair{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:23px;opacity:.5}
+#map{position:absolute;right:14px;top:14px;width:120px;height:120px;border:2px solid #d5e0dc;border-radius:9px;background:#263a39dd;overflow:hidden}
+#map canvas{width:100%;height:100%}
+#touch{display:none;position:absolute;inset:auto 12px 80px auto;pointer-events:auto}
+#touch button{width:54px;height:48px;padding:0;background:#172a35dd;color:white;border:1px solid #ffffff55}
+@media(max-width:700px){#map{width:90px;height:90px}#help{max-width:65%;font-size:10px}#touch{display:block}}
 </style>
 </head>
 <body>
 <div id="menu"><div class="panel">
-<h1>GTA: PORT VERBENA</h1>
-<p>Bienvenido a Port Verbena</p>
-<p>Explora la ciudad, camina, conduce y descubre sus calles.</p>
-<p><b>Controles</b><br>WASD: moverse · SHIFT: correr · E: entrar/salir del coche · F: móvil</p>
+<h1>GTA: PORT VERBENA</h1><p><b>EDICIÓN 2.0 · CIUDAD ABIERTA</b></p>
+<p>Explora, entra en tiendas, conduce, conoce peatones y descubre la ciudad.</p>
+<p><b>Controles</b><br>WASD mover · SHIFT correr · ESPACIO saltar · E entrar/salir · F móvil · G golpear · Ratón mirar</p>
 <button id="start">ENTRAR EN LA CIUDAD</button>
+<p style="font-size:12px;color:#c5d0d2">Prototipo web 3D. Cero prostitución, cero drogas y cero tortura.</p>
 </div></div>
 <div id="hud">
- <div id="top">GTA: PORT VERBENA<br>Dinero: <span id="money">$500</span><br>Hora: <span id="clock">08:00</span><br>Modo: <span id="mode">A PIE</span></div>
- <div id="help">WASD mover · SHIFT correr · E coche · F móvil</div>
- <div id="status"></div>
- <div id="phone">📱 <b>MÓVIL</b><hr>Port Verbena<br>Mapa: disponible próximamente<br>Mensajes: 0 nuevos<br>Dinero: <span id="phoneMoney">$500</span><br><small>Pulsa F para cerrar</small></div>
+ <div id="top">PORT VERBENA 2.0<br>Dinero: <span id="money">$500</span><br>Hora: <span id="clock">08:00</span><br>Estado: <span id="mode">A PIE</span><br>Zona: <span id="zone">Centro</span></div>
+ <div id="help">WASD caminar · SHIFT correr · ESPACIO saltar · E interactuar · G golpear · F móvil · Ratón cámara</div>
+ <div id="status"></div><div id="crosshair">+</div><div id="map"><canvas id="mapcanvas" width="160" height="160"></canvas></div>
+ <div id="phone">📱 <b>PORT VERBENA MOBILE</b><hr><div id="phonePage">Bienvenido.<br>Dinero: <span id="phoneMoney">$500</span></div><button onclick="phoneAction('mapa')">🗺️ Mapa</button><button onclick="phoneAction('misiones')">📋 Misiones</button><button onclick="phoneAction('contactos')">👥 Contactos</button><button onclick="phoneAction('cerrar')">Cerrar móvil</button></div>
+ <div id="shop"><h2 id="shopTitle">TIENDA</h2><p id="shopText">Bienvenido.</p><button id="buy">Comprar tentempié · $15</button><button id="leaveShop">Salir</button></div>
+ <div id="touch"><button onclick="touchAction('KeyW')">▲</button><br><button onclick="touchAction('KeyA')">◀</button><button onclick="touchAction('Space')">●</button><button onclick="touchAction('KeyD')">▶</button><br><button onclick="touchAction('KeyS')">▼</button></div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
 <script>
 (()=>{
 'use strict';
-const menu=document.getElementById('menu'),hud=document.getElementById('hud');
-const scene=new THREE.Scene();scene.background=new THREE.Color(0x87b8d0);scene.fog=new THREE.Fog(0x87b8d0,90,230);
-const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,500);
-const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=true;document.body.appendChild(renderer.domElement);
-scene.add(new THREE.HemisphereLight(0xffffff,0x59636b,2));
-const sun=new THREE.DirectionalLight(0xffffff,2);sun.position.set(45,80,30);sun.castShadow=true;scene.add(sun);
-const mat=(color,roughness=1)=>new THREE.MeshStandardMaterial({color,roughness});
-const ground=new THREE.Mesh(new THREE.PlaneGeometry(240,240),mat(0x547b4b));ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
-function box(w,h,d,color,x,y,z){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(color));m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;scene.add(m);return m;}
-// Calles en cuadrícula
-for(let i=-5;i<=5;i++){
- box(240,.04,9,0x343a40,0,.03,i*22);
- box(9,.04,240,0x343a40,i*22,.035,0);
+const $=id=>document.getElementById(id);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x91b9cc);scene.fog=new THREE.Fog(0x91b9cc,100,310);
+const camera=new THREE.PerspectiveCamera(67,innerWidth/innerHeight,.1,600);
+const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;document.body.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xe4f3ff,0x59604d,1.65));
+const sun=new THREE.DirectionalLight(0xffedcf,2.1);sun.position.set(-65,100,45);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-100;sun.shadow.camera.right=100;sun.shadow.camera.top=100;sun.shadow.camera.bottom=-100;scene.add(sun);
+const mats={};
+function material(c,r=0.9){let k=c+'_'+r;if(!mats[k])mats[k]=new THREE.MeshStandardMaterial({color:c,roughness:r});return mats[k]}
+function mesh(geo,c,parent=scene){let m=new THREE.Mesh(geo,material(c));m.castShadow=true;m.receiveShadow=true;parent.add(m);return m}
+function block(w,h,d,c,x,y,z,parent=scene){let m=mesh(new THREE.BoxGeometry(w,h,d),c,parent);m.position.set(x,y,z);return m}
+const ground=mesh(new THREE.PlaneGeometry(340,340),0x637b56);ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;
+const roads=[];
+for(let i=-6;i<=6;i++){
+ block(340,.08,10,0x30363b,0,.04,i*24);block(10,.08,340,0x30363b,i*24,.045,0);
+ // lane dashes
+ for(let k=-15;k<=15;k++){block(2.2,.025,.13,0xd7cba0,k*10,.1,i*24);block(.13,.025,2.2,0xd7cba0,i*24,.1,k*10)}
 }
-for(let x=-4;x<=4;x++)for(let z=-4;z<=4;z++){
- if(Math.abs(x)%2===0&&Math.abs(z)%2===0)continue;
- const px=x*22+(Math.random()-.5)*3,pz=z*22+(Math.random()-.5)*3;
- const h=8+Math.random()*22,w=8+Math.random()*5,d=8+Math.random()*5;
- const building=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat([0x9b9b91,0xb5a58e,0x7d8990,0xc0b8a5][Math.floor(Math.random()*4)]));
- building.position.set(px,h/2,pz);building.castShadow=true;building.receiveShadow=true;scene.add(building);
- for(let yy=2;yy<h-1;yy+=3)for(let xx=-w/2+1;xx<w/2-0.5;xx+=2.5){
- const win=new THREE.Mesh(new THREE.BoxGeometry(.9,1.1,.08),mat(0x6da4b5));win.position.set(px+xx,yy,pz+d/2+.05);scene.add(win);
+function building(x,z,w,d,h,color,shop=false){
+ const g=new THREE.Group();scene.add(g);g.position.set(x,0,z);
+ block(w,h,d,color,0,h/2,0,g);
+ // facade grid on front and side
+ const cols=Math.max(2,Math.floor(w/2.5)), rows=Math.max(2,Math.floor(h/3));
+ for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){
+  const ww=Math.min(.95,w/cols*.48), yy=2+r*2.7;
+  if(yy>h-1)continue;
+  const win=block(ww,1.15,.09,shop&&r===0?0xf0c66a:0x567d8b,(c-(cols-1)/2)*(w/cols),yy,d/2+.055,g);
+  win.material=material(shop&&r===0?0xe8c46c:0x426b7c,.35);
  }
+ // door and sign
+ block(1.45,2.5,.12,0x302b28,0,1.25,d/2+.08,g);
+ if(shop){block(w*.72,.55,.18,0x234d4b,0,h*.72,d/2+.14,g);block(w*.5,.08,.2,0xe9bd50,0,h*.72,d/2+.25,g)}
+ return {g,x,z,w,d,h,shop};
 }
-// Árboles
-for(let i=0;i<65;i++){
- const x=(Math.random()-.5)*190,z=(Math.random()-.5)*190;
- if(Math.abs(x%22)<7||Math.abs(z%22)<7)continue;
- const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.25,.35,2.2,7),mat(0x65452e));trunk.position.set(x,1.1,z);scene.add(trunk);
- const crown=new THREE.Mesh(new THREE.SphereGeometry(1.5,8,7),mat(0x3e754b));crown.position.set(x,3,z);crown.castShadow=true;scene.add(crown);
+const buildings=[];
+const palette=[0x9a9587,0xb6a48b,0x777f82,0xb5b7ad,0x8b7770,0x9caaab];
+for(let gx=-5;gx<=5;gx++)for(let gz=-5;gz<=5;gz++){
+ if(Math.abs(gx)%2===0&&Math.abs(gz)%2===0)continue;
+ const x=gx*24+(Math.random()-.5)*3,z=gz*24+(Math.random()-.5)*3;
+ const shop=(Math.abs(gx)<=1&&Math.abs(gz)<=1&&Math.random()<.58);
+ buildings.push(building(x,z,shop?10:9+Math.random()*5,shop?8:9+Math.random()*5,shop?8:12+Math.random()*24,palette[Math.floor(Math.random()*palette.length)],shop));
 }
-// Personaje construido con cilindros y esferas (sin CapsuleGeometry)
+// Streetlights and trees
+for(let i=-5;i<=5;i++)for(let s of [-1,1]){
+ let x=i*24+s*7,z=12;
+ block(.18,5,.18,0x343a3b,x,2.5,z);block(1.2,.13,.13,0x343a3b,x+.45,4.9,z);let lamp=mesh(new THREE.SphereGeometry(.18,8,6),0xffe6a1);lamp.position.set(x+.95,4.8,z);
+}
+for(let i=0;i<100;i++){let x=(Math.random()-.5)*300,z=(Math.random()-.5)*300;if(Math.abs(x%24)<7||Math.abs(z%24)<7)continue;let t=mesh(new THREE.CylinderGeometry(.18,.28,2,7),0x69472f);t.position.set(x,1,z);let crown=mesh(new THREE.SphereGeometry(1.45,9,8),0x39734b);crown.position.set(x,2.8,z)}
+// player rig with animated articulated arms and legs
 const player=new THREE.Group();scene.add(player);
-const body=new THREE.Mesh(new THREE.CylinderGeometry(.48,.48,1.25,12),mat(0x244d75));body.position.y=1.25;body.castShadow=true;player.add(body);
-const head=new THREE.Mesh(new THREE.SphereGeometry(.34,12,10),mat(0xc9916d));head.position.y=2.15;player.add(head);
-const legs=new THREE.Group();player.add(legs);
-for(const s of [-1,1]){const leg=new THREE.Mesh(new THREE.BoxGeometry(.28,.75,.32),mat(0x242a34));leg.position.set(s*.2,.42,0);legs.add(leg);}
+const hips=new THREE.Group();player.add(hips);
+const torso=mesh(new THREE.BoxGeometry(.78,1.05,.42),0x315b82,hips);torso.position.y=1.55;
+const chest=mesh(new THREE.BoxGeometry(.86,.34,.45),0x416f98,hips);chest.position.set(0,1.88,0);
+const neck=mesh(new THREE.CylinderGeometry(.13,.14,.2,8),0xc48e6b,hips);neck.position.y=2.12;
+const head=mesh(new THREE.SphereGeometry(.31,14,12),0xc99170,hips);head.position.y=2.43;
+const hair=mesh(new THREE.SphereGeometry(.315,12,8),0x292321,hips);hair.scale.set(1,.48,1);hair.position.set(0,2.59,0);
+function limb(parent,x,y,len,width,color){let pivot=new THREE.Group();pivot.position.set(x,y,0);parent.add(pivot);let upper=mesh(new THREE.BoxGeometry(width,len,width),color,pivot);upper.position.y=-len/2;let joint=mesh(new THREE.SphereGeometry(width*.52,8,7),color,pivot);joint.position.y=-len;return pivot}
+const armL=limb(hips,-.53,1.98,.65,.22,0xc99170),armR=limb(hips,.53,1.98,.65,.22,0xc99170);
+const legL=limb(hips,-.22,1.12,.58,.27,0x242b36),legR=limb(hips,.22,1.12,.58,.27,0x242b36);
+for(let s of [-1,1]){let foot=block(.29,.16,.48,0x171b20,s*.22,.12,.08,hips)}
 player.position.set(0,0,0);
-// Coche
 const car=new THREE.Group();scene.add(car);car.position.set(5,0,3);
-const carBody=new THREE.Mesh(new THREE.BoxGeometry(2.2,.7,4),mat(0xb83c36));carBody.position.y=.75;carBody.castShadow=true;car.add(carBody);
-const cabin=new THREE.Mesh(new THREE.BoxGeometry(1.65,.8,1.9),mat(0x9bc3cf));cabin.position.set(0,1.45,-.25);car.add(cabin);
-for(const x of [-1,1])for(const z of [-1.35,1.35]){const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.38,.38,.22,12),mat(0x17191b));wheel.rotation.z=Math.PI/2;wheel.position.set(x,.4,z);car.add(wheel);}
-let inCar=false,phoneOpen=false,money=500,carSpeed=0,started=false;
-const keys={};
-addEventListener('keydown',e=>{keys[e.code]=true;if(['Space','ArrowUp','ArrowDown'].includes(e.code))e.preventDefault();if(!started)return;if(e.code==='KeyE')enterCar();if(e.code==='KeyF')togglePhone();});
-addEventListener('keyup',e=>keys[e.code]=false);
-function notify(message){const el=document.getElementById('status');el.textContent=message;el.style.display='block';clearTimeout(notify.timer);notify.timer=setTimeout(()=>el.style.display='none',2300);}
-function enterCar(){
- if(inCar){inCar=false;player.visible=true;player.position.copy(car.position).add(new THREE.Vector3(2,0,0));carSpeed=0;notify('Has salido del coche.');return;}
- if(player.position.distanceTo(car.position)<4){inCar=true;player.visible=false;notify('Has entrado en el coche.');}else notify('Acércate al coche para entrar.');
-}
-function togglePhone(){phoneOpen=!phoneOpen;document.getElementById('phone').style.display=phoneOpen?'block':'none';}
-document.getElementById('start').addEventListener('click',()=>{started=true;menu.style.display='none';hud.style.display='block';notify('Bienvenido a Port Verbena.');});
+block(2.25,.68,4.25,0xa93430,0,.76,0,car);block(1.72,.8,2.05,0x294a57,0,1.48,-.25,car);
+block(1.5,.12,.08,0xb8d5d9,0,1.55,.82,car);
+const wheels=[];
+for(let x of [-1.12,1.12])for(let z of [-1.4,1.4]){let w=mesh(new THREE.CylinderGeometry(.39,.39,.24,16),0x151719,car);w.rotation.z=Math.PI/2;w.position.set(x,.4,z);wheels.push(w)}
+for(let x of [-.7,.7]){let l=mesh(new THREE.BoxGeometry(.42,.18,.08),0xffe8a9,car);l.position.set(x,.83,2.14)}
 const npcs=[];
-for(let i=0;i<18;i++){
- const g=new THREE.Group();
- const torso=new THREE.Mesh(new THREE.CylinderGeometry(.32,.32,1.05,10),mat([0x8d4e43,0x436d84,0x7d8151,0x765d8a][i%4]));torso.position.y=1;g.add(torso);
- const h=new THREE.Mesh(new THREE.SphereGeometry(.24,8,7),mat(0xc9916d));h.position.y=1.72;g.add(h);
- g.position.set((Math.random()-.5)*150,0,(Math.random()-.5)*150);scene.add(g);npcs.push({g,angle:Math.random()*6.28,turn:Math.random()*2+1});
-}
-let last=performance.now(),elapsed=0;
-function animate(now){
- requestAnimationFrame(animate);const dt=Math.min((now-last)/1000,.04);last=now;
- if(started){
- elapsed+=dt;
- if(!phoneOpen){
-  if(inCar){
-   const forward=(keys.KeyW?1:0)-(keys.KeyS?1:0);carSpeed+=forward*13*dt;carSpeed*=Math.pow(.985,dt*60);carSpeed=Math.max(-7,Math.min(18,carSpeed));
-   const turn=(keys.KeyA?1:0)-(keys.KeyD?1:0);car.rotation.y+=turn*dt*(.8+Math.abs(carSpeed)*.06);car.translateZ(-carSpeed*dt);
-  }else{
-   let dx=(keys.KeyD?1:0)-(keys.KeyA?1:0),dz=(keys.KeyS?1:0)-(keys.KeyW?1:0);const len=Math.hypot(dx,dz)||1;dx/=len;dz/=len;
-   const speed=(keys.ShiftLeft||keys.ShiftRight)?9:5.2;player.position.x+=dx*speed*dt;player.position.z+=dz*speed*dt;
-   if(dx||dz){player.rotation.y=Math.atan2(-dx,-dz);legs.rotation.x=Math.sin(now*.012)*(speed>6?.65:.35);}
-  }
+function makeNPC(x,z,i){let g=new THREE.Group();scene.add(g);let torso=mesh(new THREE.BoxGeometry(.58,.85,.34),[0x8c5144,0x416d84,0x777d50,0x775e8a][i%4],g);torso.position.y=1.25;let h=mesh(new THREE.SphereGeometry(.23,10,8),0xc58f70,g);h.position.y=1.87;let a=limb(g,-.38,1.55,.48,.16,0xc58f70),b=limb(g,.38,1.55,.48,.16,0xc58f70),l=limb(g,-.16,.85,.48,.19,0x30333b),r=limb(g,.16,.85,.48,.19,0x30333b);g.position.set(x,0,z);npcs.push({g,a,b,l,r,phase:Math.random()*6,dir:Math.random()*6.28,turn:2+Math.random()*3})}
+for(let i=0;i<28;i++)makeNPC((Math.random()-.5)*230,(Math.random()-.5)*230,i);
+// moving traffic
+const traffic=[];
+for(let i=0;i<10;i++){let g=new THREE.Group();scene.add(g);let col=[0x477b9a,0xd0b64f,0x4d565d,0xeeeeea,0x8b4138][i%5];block(1.7,.58,3.3,col,0,.65,0,g);block(1.35,.55,1.55,0x42616e,0,1.18,-.2,g);g.position.set(-125+Math.random()*250,0,(i%2?1:-1)*12);traffic.push({g,speed:5+Math.random()*5,dir:i%2?1:-1})}
+let started=false,inCar=false,phoneOpen=false,shopOpen=false,money=500,carSpeed=0,elapsed=0,last=performance.now(),walkPhase=0,punchTime=0,jumpV=0,playerY=0,yaw=0,pitch=.22;
+const keys={};let mouseDown=false;
+addEventListener('keydown',e=>{keys[e.code]=true;if(['Space','ArrowUp','ArrowDown'].includes(e.code))e.preventDefault();if(!started)return;
+ if(e.code==='KeyE')interact();if(e.code==='KeyF')togglePhone();if(e.code==='KeyG')punch();if(e.code==='Space'&&!inCar&&!phoneOpen&&!shopOpen&&playerY<=.001)jumpV=8.5;
+});
+addEventListener('keyup',e=>keys[e.code]=false);
+renderer.domElement.addEventListener('click',()=>{if(started&&!phoneOpen&&!shopOpen)renderer.domElement.requestPointerLock?.()});
+addEventListener('mousemove',e=>{if(document.pointerLockElement===renderer.domElement){yaw-=e.movementX*.0025;pitch=Math.max(-.12,Math.min(.7,pitch+e.movementY*.0018))}});
+function notify(s){$('status').textContent=s;$('status').style.display='block';clearTimeout(notify.t);notify.t=setTimeout(()=>$('status').style.display='none',2300)}
+function togglePhone(){phoneOpen=!phoneOpen;$('phone').style.display=phoneOpen?'block':'none';if(phoneOpen)document.exitPointerLock?.()}
+window.phoneAction=function(a){if(a==='cerrar'){phoneOpen=false;$('phone').style.display='none';return}let t=a==='mapa'?'Mapa: estás en Port Verbena.':a==='misiones'?'Misiones: explora la ciudad y visita la tienda del centro.':'Contactos: todavía no tienes contactos nuevos.';$('phonePage').textContent=t+' | Dinero: $'+money}
+function nearestShop(){return buildings.find(b=>b.shop&&Math.hypot(player.position.x-b.x,player.position.z-(b.z+b.d/2))<5)}
+function interact(){if(shopOpen){shopOpen=false;$('shop').style.display='none';notify('Has salido de la tienda.');return}
+ if(inCar){inCar=false;player.visible=true;player.position.copy(car.position).add(new THREE.Vector3(2,0,0));playerY=0;carSpeed=0;notify('Has salido del coche.');return}
+ if(player.position.distanceTo(car.position)<4){inCar=true;player.visible=false;notify('Has entrado en el coche.');return}
+ let s=nearestShop();if(s){shopOpen=true;$('shop').style.display='block';$('shopTitle').textContent='TIENDA DE PORT VERBENA';$('shopText').textContent='Puedes comprar un tentempié para recuperar energía. (Elemento de juego)';document.exitPointerLock?.();return}
+ notify('No hay nada con lo que interactuar cerca.')}
+$('buy').onclick=()=>{if(money>=15){money-=15;notify('Compra realizada.');$('phoneMoney').textContent='$'+money}else notify('No tienes suficiente dinero.')};
+$('leaveShop').onclick=()=>{shopOpen=false;$('shop').style.display='none'};
+function punch(){if(inCar||phoneOpen||shopOpen||punchTime>0)return;punchTime=.38;notify('Has lanzado un golpe.')}
+window.touchAction=function(k){keys[k]=true;setTimeout(()=>keys[k]=false,170)};
+$('start').onclick=()=>{started=true;$('menu').style.display='none';$('hud').style.display='block';notify('Bienvenido a Port Verbena 2.0');};
+const mapctx=$('mapcanvas').getContext('2d');
+function updateMap(){mapctx.clearRect(0,0,160,160);mapctx.fillStyle='#49604c';mapctx.fillRect(0,0,160,160);mapctx.strokeStyle='#7d8584';mapctx.lineWidth=5;for(let i=0;i<160;i+=24){mapctx.beginPath();mapctx.moveTo(i,0);mapctx.lineTo(i,160);mapctx.moveTo(0,i);mapctx.lineTo(160,i);mapctx.stroke()}let p=inCar?car.position:player.position;mapctx.fillStyle='#f2c14e';mapctx.beginPath();mapctx.arc(80+p.x*.45,80+p.z*.45,4,0,Math.PI*2);mapctx.fill()}
+function animate(now){requestAnimationFrame(animate);const dt=Math.min((now-last)/1000,.04);last=now;
+ if(started){elapsed+=dt;if(!phoneOpen&&!shopOpen){
+ if(inCar){let f=(keys.KeyW?1:0)-(keys.KeyS?1:0);carSpeed+=f*15*dt;carSpeed*=Math.pow(.985,dt*60);carSpeed=Math.max(-8,Math.min(23,carSpeed));let turn=(keys.KeyA?1:0)-(keys.KeyD?1:0);car.rotation.y+=turn*dt*(.7+Math.abs(carSpeed)*.055);car.translateZ(-carSpeed*dt);wheels.forEach(w=>w.rotation.x+=carSpeed*dt*1.5)}
+ else{let x=(keys.KeyD?1:0)-(keys.KeyA?1:0),z=(keys.KeyS?1:0)-(keys.KeyW?1:0);let l=Math.hypot(x,z);if(l){x/=l;z/=l;let speed=(keys.ShiftLeft||keys.ShiftRight)?8.7:5.1;let ca=Math.cos(yaw),sa=Math.sin(yaw);let mx=x*ca+z*sa,mz=-x*sa+z*ca;player.position.x+=mx*speed*dt;player.position.z+=mz*speed*dt;player.rotation.y=Math.atan2(-mx,-mz);walkPhase+=dt*(speed>6?13:8);legL.rotation.x=Math.sin(walkPhase)*.65;legR.rotation.x=-Math.sin(walkPhase)*.65;armL.rotation.x=-Math.sin(walkPhase)*.5;armR.rotation.x=Math.sin(walkPhase)*.5}else{legL.rotation.x*=.8;legR.rotation.x*=.8;armL.rotation.x*=.8;armR.rotation.x*=.8}
+ if(jumpV!==0||playerY>0){playerY+=jumpV*dt;jumpV-=22*dt;if(playerY<0){playerY=0;jumpV=0}}player.position.y=playerY;
+ if(punchTime>0){punchTime-=dt;armR.rotation.x=-2.2;armR.rotation.z=-.6}else armR.rotation.z=0;
  }
- player.position.x=Math.max(-112,Math.min(112,player.position.x));player.position.z=Math.max(-112,Math.min(112,player.position.z));
- for(const n of npcs){n.g.position.x+=Math.sin(n.angle)*dt*1.1;n.g.position.z+=Math.cos(n.angle)*dt*1.1;n.turn-=dt;if(n.turn<=0){n.angle+=(Math.random()-.5)*2;n.turn=1+Math.random()*3;}if(n.g.position.length()>105)n.angle+=Math.PI;}
- const target=inCar?car:player;const desired=new THREE.Vector3(target.position.x,target.position.y+7,target.position.z+11).applyAxisAngle(new THREE.Vector3(0,1,0),target.rotation.y);
- camera.position.lerp(desired,.09);camera.lookAt(target.position.x,target.position.y+1.1,target.position.z);
- const hour=(8+Math.floor(elapsed/35))%24;document.getElementById('clock').textContent=String(hour).padStart(2,'0')+':00';
- document.getElementById('money').textContent='$'+money;document.getElementById('phoneMoney').textContent='$'+money;document.getElementById('mode').textContent=inCar?'CONDUCIENDO':'A PIE';
  }
- renderer.render(scene,camera);
-}
+ for(let n of npcs){n.phase+=dt*5;n.turn-=dt;if(n.turn<=0){n.dir+=(Math.random()-.5)*2;n.turn=2+Math.random()*4}n.g.position.x+=Math.sin(n.dir)*dt*.7;n.g.position.z+=Math.cos(n.dir)*dt*.7;n.l.rotation.x=Math.sin(n.phase)*.35;n.r.rotation.x=-Math.sin(n.phase)*.35;n.a.rotation.x=-Math.sin(n.phase)*.25;n.b.rotation.x=Math.sin(n.phase)*.25}
+ for(let t of traffic){t.g.position.x+=t.speed*t.dir*dt;if(t.g.position.x>145)t.g.position.x=-145;if(t.g.position.x< -145)t.g.position.x=145}
+ const target=inCar?car:player;const focus=new THREE.Vector3(target.position.x,target.position.y+1.35,target.position.z);const dist=inCar?10:7.5;const desired=new THREE.Vector3(Math.sin(yaw)*Math.cos(pitch)*dist,3+pitch*5,Math.cos(yaw)*Math.cos(pitch)*dist).add(focus);camera.position.lerp(desired,1-Math.pow(.001,dt));camera.lookAt(focus);
+ let hour=(8+Math.floor(elapsed/55))%24;$('clock').textContent=String(hour).padStart(2,'0')+':00';$('money').textContent='$'+money;$('phoneMoney').textContent='$'+money;$('mode').textContent=inCar?'CONDUCIENDO':'A PIE';let b=buildings.reduce((a,v)=>Math.hypot(v.x-target.position.x,v.z-target.position.z)<Math.hypot(a.x-target.position.x,a.z-target.position.z)?v:a,buildings[0]);$('zone').textContent=Math.hypot(target.position.x,target.position.z)<35?'Centro':'Barrios';updateMap();
+ const daylight=Math.max(.22,Math.sin((hour-6)/24*Math.PI*2)*.65+.35);sun.intensity=daylight*2;scene.fog.color.setHSL(.56,.22,.35+daylight*.22);scene.background.copy(scene.fog.color);
+ }
+ renderer.render(scene,camera)}
 requestAnimationFrame(animate);
-addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 })();
 </script>
-</body>
-</html>
+</body></html>
